@@ -75,6 +75,31 @@ Used to wrap responses from JSON returning web services to avoid having to write
 a bunch of useless objects that have to be updated constantly to match changes and/or
 mistakes in the API.
 
+Releasing
+---------
+
+Releases are cut with `rake release`, which runs every reversible step
+before the irreversible one:
+
+1. Bump `version.txt` and add a `== X.Y.Z / YYYY-MM-DD` entry at the top of
+   `History.txt`. Commit and push both.
+2. Once per machine, sign in to RubyGems: `gem signin` (needs your password
+   and MFA; the key needs the push_rubygem scope).
+3. Run `bundle exec rake release`. In order, it:
+   * `release:check` - clean tree, HEAD pushed, version not yet tagged or
+     published, `History.txt` entry present, credentials present
+   * runs the test suite
+   * `release:verify` - builds the gem, installs it into a temporary
+     GEM_HOME and smoke-tests the installed copy
+   * `release:tag` - tags `vX.Y.Z` and pushes the tag (undo:
+     `git tag -d vX.Y.Z && git push origin :vX.Y.Z`)
+   * `release:push` - asks you to type the version, then `gem push`.
+     This is permanent: a version can never be re-pushed, even after a yank.
+   * `release:confirm` - checks the version is live on rubygems.org
+
+Each step can also be run on its own, e.g. `bundle exec rake release:verify`
+to check a build without publishing anything.
+
 Author
 ------
 
@@ -82,49 +107,8 @@ Original author: Douglas A. Seifert (doug@dseifert.net)
 
 History
 -------
-### Version 1.0.0 / 2022-12-27
-* upgrade to latest versions of everything
-* switch specs over to expect style
 
-### Version 0.1.6 / 2014-09-25
-* Pin to rspec < 3
-* fix a warning
-
-### Version 0.1.5 / 2013-03-12
-* Support #to_json
-
-### Version 0.1.4 / 2012-11-07
-* Support serialization
-
-### Version 0.1.3 / 2012-08-13
-* Support to_ary method on NullObject
-
-### Version 0.1.2 / 2012-06-15
-* Fix bug with hashes with false as a value
-
-### Version 0.1.1 / 2012-06-12
-* Work around weird behavior when using [] method
-  to access keys which are methods defined on Kernel,
-  like Kernel#format. TODO: inherit from BasicObject to
-  avoid this?
-
-### Version 0.1.0 / 2012-06-12
-  * include Enumerable in Proxy
-  * Add some hash-like semantics to Proxy
-
-### Version 0.0.4 / 2012-06-08
-  * Add #to_str to NullObject to avoid some rspec errors
-
-### Version 0.0.3 / 2012-06-08
-  * Fix homepage in gemspec
-
-### Version 0.0.2 / 2012-06-08
-  * Convert to yard doc for "rake doc" task.
-  * Handle respond_to? in a sensible fashion.
-
-### Version 0.0.1 / 2012-06-07
-  * First release of hash-proxy
-  * Handle respond_to? in a sensible fashion.
+See [History.txt](History.txt).
 
 License
 -------
