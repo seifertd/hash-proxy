@@ -83,9 +83,7 @@ before the irreversible one:
 
 1. Bump `version.txt` and add a `== X.Y.Z / YYYY-MM-DD` entry at the top of
    `History.txt`. Commit and push both.
-2. Once per machine, sign in to RubyGems: `gem signin` (needs your password
-   and MFA; the key needs the push_rubygem scope).
-3. Run `bundle exec rake release`. In order, it:
+2. Run `bundle exec rake release`. In order, it:
    * `release:check` - clean tree, HEAD pushed, version not yet tagged or
      published, `History.txt` entry present, credentials present
    * runs the test suite
